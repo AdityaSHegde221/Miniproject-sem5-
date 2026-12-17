@@ -20,6 +20,10 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5001;
 
+<<<<<<< HEAD
+=======
+// Middlewares
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
 app.use(cors({
   origin: '*',
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -29,6 +33,10 @@ app.use(cors({
 app.use(express.json());
 app.use(morgan('dev'));
 
+<<<<<<< HEAD
+=======
+// Health check endpoint
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
 app.get('/api/health', async (req, res) => {
   try {
     const dbTest = await pool.query('SELECT NOW() AS current_time');
@@ -47,6 +55,10 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+<<<<<<< HEAD
+=======
+// Mount Routes
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
 app.use('/api/auth', authRoutes);
 app.use('/api/customer', customerRoutes);
 app.use('/api/shopkeeper', shopkeeperRoutes);
@@ -57,8 +69,15 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/admin', adminRoutes);
 
+<<<<<<< HEAD
 app.use(errorHandler);
 
+=======
+// Centralized Error Handler
+app.use(errorHandler);
+
+// Start server
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`=======================================================`);
   console.log(`🚀 Centralized Procurement Server running on port ${PORT}`);

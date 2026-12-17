@@ -3,6 +3,10 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './routes/ProtectedRoute';
 import DashboardLayout from './layouts/DashboardLayout';
 
+<<<<<<< HEAD
+=======
+// Public Pages
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
 import LandingPage from './pages/public/LandingPage';
 import AboutPage from './pages/public/AboutPage';
 import FeaturesPage from './pages/public/FeaturesPage';
@@ -12,6 +16,10 @@ import RegisterCustomerPage from './pages/public/RegisterCustomerPage';
 import RegisterVendorPage from './pages/public/RegisterVendorPage';
 import RegisterStaffPage from './pages/public/RegisterStaffPage';
 
+<<<<<<< HEAD
+=======
+// Customer Pages
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
 import CustomerHome from './pages/customer/CustomerHome';
 import ProductOffers from './pages/customer/ProductOffers';
 import CreateRequest from './pages/customer/CreateRequest';
@@ -22,6 +30,10 @@ import CustomerOrders from './pages/customer/CustomerOrders';
 import CustomerPayments from './pages/customer/CustomerPayments';
 import RetailOrderTrack from './pages/customer/RetailOrderTrack';
 
+<<<<<<< HEAD
+=======
+// Shopkeeper Pages
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
 import ShopkeeperHome from './pages/shopkeeper/ShopkeeperHome';
 import IncomingRequests from './pages/shopkeeper/IncomingRequests';
 import VendorSearch from './pages/shopkeeper/VendorSearch';
@@ -33,6 +45,10 @@ import ShopkeeperProfile from './pages/shopkeeper/ShopkeeperProfile';
 import RetailInventory from './pages/shopkeeper/RetailInventory';
 import ShopkeeperRetailOrders from './pages/shopkeeper/RetailOrders';
 
+<<<<<<< HEAD
+=======
+// Vendor Pages
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
 import VendorHome from './pages/vendor/VendorHome';
 import ProductStock from './pages/vendor/ProductStock';
 import VendorEnquiries from './pages/vendor/VendorEnquiries';
@@ -40,12 +56,20 @@ import VendorOrders from './pages/vendor/VendorOrders';
 import VendorInvoices from './pages/vendor/VendorInvoices';
 import VendorProfile from './pages/vendor/VendorProfile';
 
+<<<<<<< HEAD
+=======
+// Warehouse Pages
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
 import WarehouseHome from './pages/warehouse/WarehouseHome';
 import IncomingOrders from './pages/warehouse/IncomingOrders';
 import GoodsReceipt from './pages/warehouse/GoodsReceipt';
 import ReceivedInventory from './pages/warehouse/ReceivedInventory';
 import WarehouseProfile from './pages/warehouse/WarehouseProfile';
 
+<<<<<<< HEAD
+=======
+// Finance Pages
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
 import FinanceHome from './pages/finance/FinanceHome';
 import FinanceOrders from './pages/finance/FinanceOrders';
 import FinanceReceipts from './pages/finance/FinanceReceipts';
@@ -55,22 +79,38 @@ import PaymentRecords from './pages/finance/PaymentRecords';
 import FinanceReports from './pages/finance/FinanceReports';
 import FinanceProfile from './pages/finance/FinanceProfile';
 
+<<<<<<< HEAD
+=======
+// Admin Pages
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
 import AdminHome from './pages/admin/AdminHome';
 
 export function App() {
   return (
     <Routes>
+<<<<<<< HEAD
+=======
+      {/* Public Routes */}
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
       <Route path="/" element={<LandingPage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/features" element={<FeaturesPage />} />
       <Route path="/how-it-works" element={<HowItWorksPage />} />
 
+<<<<<<< HEAD
+=======
+      {/* Role-Specific Login Routes */}
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
       <Route path="/login/:roleName" element={<RoleLoginPage />} />
       <Route path="/register/customer" element={<RegisterCustomerPage />} />
       <Route path="/register/vendor" element={<RegisterVendorPage />} />
       <Route path="/register/shopkeeper" element={<RegisterStaffPage role="Shopkeeper" />} />
       <Route path="/register/finance" element={<RegisterStaffPage role="Finance" />} />
 
+<<<<<<< HEAD
+=======
+      {/* Customer Portal Protected Routes */}
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
       <Route
         path="/customer"
         element={
@@ -91,6 +131,10 @@ export function App() {
         <Route index element={<Navigate to="home" replace />} />
       </Route>
 
+<<<<<<< HEAD
+=======
+      {/* Shopkeeper Portal Protected Routes */}
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
       <Route
         path="/shopkeeper"
         element={
@@ -112,6 +156,10 @@ export function App() {
         <Route index element={<Navigate to="home" replace />} />
       </Route>
 
+<<<<<<< HEAD
+=======
+      {/* Vendor Portal Protected Routes */}
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
       <Route
         path="/vendor"
         element={
@@ -129,6 +177,10 @@ export function App() {
         <Route index element={<Navigate to="home" replace />} />
       </Route>
 
+<<<<<<< HEAD
+=======
+      {/* Warehouse Portal Protected Routes */}
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
       <Route
         path="/warehouse"
         element={
@@ -145,6 +197,10 @@ export function App() {
         <Route index element={<Navigate to="home" replace />} />
       </Route>
 
+<<<<<<< HEAD
+=======
+      {/* Finance Portal Protected Routes */}
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
       <Route
         path="/finance"
         element={
@@ -164,6 +220,10 @@ export function App() {
         <Route index element={<Navigate to="home" replace />} />
       </Route>
 
+<<<<<<< HEAD
+=======
+      {/* Admin Portal Protected Routes */}
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
       <Route
         path="/admin"
         element={
@@ -176,6 +236,10 @@ export function App() {
         <Route index element={<Navigate to="home" replace />} />
       </Route>
 
+<<<<<<< HEAD
+=======
+      {/* Catch-all fallback */}
+>>>>>>> 295e366b46622ee7038e741d79f6c20c197cb28e
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
