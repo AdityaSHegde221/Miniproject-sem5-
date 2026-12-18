@@ -94,7 +94,7 @@ export const RetailInventory = () => {
       setFeedback(`${productName} was added to the catalog and your shop.`);
       await fetchProducts();
     } catch (err) {
-      setCreateError(err.response?.data?.message || 'Could not add this product.');
+      setCreateError(err.response?.data?.message || 'Could not add  this product.');
     } finally {
       setSaving(false);
     }
