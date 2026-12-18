@@ -226,7 +226,7 @@ const CustomerOrders = () => {
                     <ol className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                       {progressSteps.map((step) => (
                         <li key={step.label} className={`rounded-lg px-3 py-2 text-xs font-bold ${step.done ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-500'}`}>
-                          <span className="mr-1.5">{step.done ? '✓' : '○'}</span>{step.label}
+                          <span className="mr-1.5">{step.done ? 'Done' : 'Pending'}</span>{step.label}
                         </li>
                       ))}
                     </ol>
