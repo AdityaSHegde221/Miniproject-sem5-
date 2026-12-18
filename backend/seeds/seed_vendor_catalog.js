@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import pool from '../config/db.js';
 
+
 const demoVendors = [
   {
     email: 'vendora@procurement.com',
