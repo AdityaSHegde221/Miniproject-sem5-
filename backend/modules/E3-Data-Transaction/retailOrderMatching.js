@@ -10,7 +10,7 @@ export const compareRetailOrder = (order, receipt, invoice) => {
     discrepancies.push('Customer receipt confirmation is missing.');
   }
   if (!invoice) {
-    discrepancies.push('Shopkeeper invoice is missing.');
+    discrepancies.push('Shopkeeper invoice is missing .');
   }
   if (!receipt || !invoice) {
     return { matched: false, discrepancies };
