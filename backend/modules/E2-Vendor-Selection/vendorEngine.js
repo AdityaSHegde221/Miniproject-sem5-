@@ -157,7 +157,7 @@ export class VendorDecisionEngine {
     }));
 
     return {
-      productId,
+      productID,
       requiredQuantity,
       totalVendors: vendors.length,
       eligibleCount: eligibleVendors.length,
