@@ -15,7 +15,7 @@ const SEARCH_SECTIONS = {
   Shopkeeper: [
     { path: '/shopkeeper/requests', to: '/shopkeeper/requests', label: 'Requests' },
     { path: '/shopkeeper/inventory', to: '/shopkeeper/inventory', label: 'Store products' },
-    { path: '/shopkeeper/retail-orders', to: '/shopkeeper/orders', label: 'Customer orders' },
+    { path: '/shopkeeper/retail-orders', to: '/shopkeeper/retail-orders', label: 'Customer orders' },
     { path: '/shopkeeper/enquiries', to: '/shopkeeper/enquiries', label: 'Vendor enquiries' },
     { path: '/shopkeeper/orders', to: '/shopkeeper/orders', label: 'Purchase orders' },
   ],
