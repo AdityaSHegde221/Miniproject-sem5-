@@ -394,11 +394,9 @@ export class ConcurrentStockEngine {
     }
   }
 
-  /**
-   * Concurrently safe stock reservation and Purchase Order creation.
-   * Utilizes PostgreSQL Row-Level Locking (SELECT ... FOR UPDATE) inside an ACID transaction.
-   * Guarantees zero overselling and prevents race conditions.
-   */
+ // Safely reserves available stock and creates a purchase order.
+// Uses a database transaction and row-level locking to prevent stock conflicts
+// when multiple users place orders at the same time.
   static async reserveStockAndCreatePO({
     requestId,
     shopkeeperId,
