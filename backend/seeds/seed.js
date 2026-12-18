@@ -43,7 +43,7 @@ async function seedDatabase() {
       );
       userMap[u.email] = res.rows[0].id;
     }
-    console.log('✅ Users with real Indian names inserted successfully.');
+    console.log('Users with real Indian names inserted successfully.');
 
     // 3. Insert Role Profiles
     // Customers
@@ -98,7 +98,7 @@ async function seedDatabase() {
       [userMap['finance@procurement.com']]
     );
 
-    console.log('✅ Role profiles inserted.');
+    console.log('Role profiles inserted.');
 
     // 4. Insert Authentic Indian Groceries Catalog
     const productsData = [
@@ -133,7 +133,7 @@ async function seedDatabase() {
       );
       productMap[p.name] = res.rows[0].id;
     }
-    console.log('✅ 20 Indian grocery staple products inserted.');
+    console.log('20 Indian grocery staple products inserted.');
 
     // 5. Insert Vendor Wholesale Stock & Pricing
     // Demonstrating ENGINE 2 (Single-vendor Full-Quantity Filter & Lowest Price Sorting):
@@ -214,7 +214,7 @@ async function seedDatabase() {
       sugarId,
       teaId
     ]);
-    console.log('✅ Vendor wholesale grocery inventory and pricing configured.');
+    console.log('Vendor wholesale grocery inventory and pricing configured.');
 
     // Demo retail offers for the grocery comparison storefront.
     const retailOffers = [
@@ -267,7 +267,7 @@ async function seedDatabase() {
         [shopkeeperId, productId, stock, price, expiryInDays]
       );
     }
-    console.log('✅ Demo shop prices, stock, and expiry dates configured.');
+    console.log('Demo shop prices, stock, and expiry dates configured.');
 
     // 6. Seed Sample Initial Purchase Requests
     // Request 1: Approved - Ready for Shopkeeper Vendor Search (20 Bags of Aashirvaad Atta)
@@ -372,10 +372,10 @@ async function seedDatabase() {
     ]);
 
     await client.query('COMMIT');
-    console.log('🎉 Seeding successfully finished with authentic Indian users and grocery catalog!');
+    console.log('Seeding successfully finished with authentic Indian users and grocery catalog!');
   } catch (err) {
     await client.query('ROLLBACK');
-    console.error('❌ Error during seeding:', err);
+    console.error('Error during seeding:', err);
     throw err;
   } finally {
     client.release();
