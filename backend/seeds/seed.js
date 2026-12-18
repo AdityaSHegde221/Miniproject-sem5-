@@ -2,6 +2,12 @@ import bcrypt from 'bcryptjs';
 import pool from '../config/db.js';
 
 async function seedDatabase() {
+  // Safety check: never wipe a production database
+  if (process.env.NODE_ENV === 'production') {
+    console.error('Seeding is blocked in production. It would delete all data.');
+    process.exit(1);
+  }
+
   console.log('--- Seeding PostgreSQL Database with Indian Profiles & Groceries Catalog ---');
   const client = await pool.connect();
 
@@ -21,7 +27,7 @@ async function seedDatabase() {
     const usersData = [
       { email: 'customer@procurement.com', name: 'Arun Sharma', role: 'Customer', phone: '+91 98450 12345' },
       { email: 'customer2@procurement.com', name: 'Priya Rao', role: 'Customer', phone: '+91 98860 67890' },
-      { email: 'aditya.hegde@kletech.ac.in', name: 'Aditya S Hegde', role: 'Customer', phone: '+91 97412 34567' },
+      { email: 'customer3@procurement.com', name: 'Aditya S Hegde', role: 'Customer', phone: '+91 97412 34567' },
       { email: 'sneha.iyer@procurement.com', name: 'Sneha Iyer', role: 'Customer', phone: '+91 99001 54321' },
       { email: 'shopkeeper@procurement.com', name: 'Rajesh Kumar Shenoy', role: 'Shopkeeper', phone: '+91 98451 98765' },
       { email: 'shopkeeper2@procurement.com', name: 'Sanjay Batakurki', role: 'Shopkeeper', phone: '+91 94482 11223' },
@@ -56,7 +62,7 @@ async function seedDatabase() {
       [
         userMap['customer@procurement.com'],
         userMap['customer2@procurement.com'],
-        userMap['aditya.hegde@kletech.ac.in'],
+        userMap['customer3@procurement.com'],
         userMap['sneha.iyer@procurement.com']
       ]
     );
@@ -297,7 +303,7 @@ async function seedDatabase() {
       `INSERT INTO purchase_requests (request_code, customer_id, product_id, quantity, unit, description, required_date, status, selected_vendor_id)
        VALUES ('REQ-1003', $1, $2, 10, 'Bags', 'Bulk raw rice supply for campus cooperative dining mess', CURRENT_DATE - INTERVAL '14 days', 'Completed', $3)
        RETURNING id`,
-      [userMap['aditya.hegde@kletech.ac.in'], sonaMasooriId, userMap['vendorc@procurement.com']]
+      [userMap['customer3@procurement.com'], sonaMasooriId, userMap['vendorc@procurement.com']]
     );
     const req3Id = req3Res.rows[0].id;
 
@@ -338,11 +344,13 @@ async function seedDatabase() {
     const recId = recRes.rows[0].id;
 
     // Payment for Request 3
-    await client.query(
+    const payRes = await client.query(
       `INSERT INTO payments (payment_number, reconciliation_id, invoice_id, po_id, finance_id, amount, payment_method, reference_number, status, payment_date)
-       VALUES ('PAY-6001', $1, $2, $3, $4, 11900.00, 'NEFT / RTGS Corporate Bank Transfer', 'RTGS-SBIN-20261112-99881', 'Completed', CURRENT_TIMESTAMP - INTERVAL '4 days')`,
+       VALUES ('PAY-6001', $1, $2, $3, $4, 11900.00, 'NEFT / RTGS Corporate Bank Transfer', 'RTGS-SBIN-20261112-99881', 'Completed', CURRENT_TIMESTAMP - INTERVAL '4 days')
+       RETURNING id`,
       [recId, invId, poId, userMap['finance@procurement.com']]
     );
+    const paymentId = payRes.rows[0].id;
 
     // Initial Notifications
     await client.query(`
@@ -363,12 +371,13 @@ async function seedDatabase() {
       INSERT INTO audit_logs (actor_id, actor_role, action, entity_type, entity_id, details) VALUES
       ($1, 'Customer', 'CREATE_REQUEST', 'purchase_requests', $4, '{"code": "REQ-1001", "item": "Aashirvaad Atta 10kg", "qty": 20}'),
       ($2, 'Shopkeeper', 'APPROVE_REQUEST', 'purchase_requests', $4, '{"reason": "Stock quota verified"}'),
-      ($3, 'Finance', 'RECORD_PAYMENT', 'payments', 1, '{"amount": 11900.00, "status": "Completed"}')
+      ($3, 'Finance', 'RECORD_PAYMENT', 'payments', $5, '{"amount": 11900.00, "status": "Completed"}')
     `, [
       userMap['customer@procurement.com'],
       userMap['shopkeeper@procurement.com'],
       userMap['finance@procurement.com'],
-      req1Res.rows[0].id
+      req1Res.rows[0].id,
+      paymentId
     ]);
 
     await client.query('COMMIT');
