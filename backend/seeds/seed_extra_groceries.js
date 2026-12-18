@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import pool from '../config/db.js';
-
+//Its just demo product 
 const products = [
   {
     name: 'Fresh Red Onion (1 kg)',
