@@ -59,7 +59,7 @@ export const ShopkeeperProfile = () => {
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-teal-600 block">Store Administrator</span>
             <h1 className="text-2xl font-bold text-slate-900 mt-0.5">{user?.full_name}</h1>
-            <p className="text-xs text-slate-500 font-medium">{profile?.store_name || 'Central Campus Depot'}</p>
+            <p className="text-xs text-slate-500 font-medium">{profile?.store_name || 'Shop name not added yet'}</p>
           </div>
         </div>
 
@@ -76,7 +76,7 @@ export const ShopkeeperProfile = () => {
             <Building className="w-4 h-4 text-slate-500 mt-0.5" />
             <div>
               <span className="text-slate-400 font-semibold block uppercase">Branch / Location</span>
-              <span className="font-bold text-slate-800 text-sm">{profile?.branch || 'Bengaluru Main Depot'}</span>
+              <span className="font-bold text-slate-800 text-sm">{profile?.branch || 'Not added yet'}</span>
             </div>
           </div>
 
@@ -85,7 +85,7 @@ export const ShopkeeperProfile = () => {
             <div>
               <span className="text-slate-400 font-semibold block uppercase">Store Address</span>
               <span className="font-medium text-slate-700 leading-relaxed block mt-0.5">
-                {profile?.address || 'Industrial Hub Gate 1, Peenya'}
+                {profile?.address || 'Not added yet'}
               </span>
             </div>
           </div>
