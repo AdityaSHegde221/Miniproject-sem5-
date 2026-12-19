@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -17,7 +17,7 @@ export const RoleLoginPage = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const formattedRole = roleName
+  const typedRole = roleName
     ? roleName.charAt(0).toUpperCase() + roleName.slice(1).toLowerCase()
     : 'Customer';
 
@@ -101,7 +101,9 @@ export const RoleLoginPage = () => {
     }
   };
 
-  const config = roleConfigs[formattedRole] || roleConfigs.Customer;
+  // Unknown role in the URL (e.g. /login/xyz) falls back to Customer everywhere
+  const formattedRole = roleConfigs[typedRole] ? typedRole : 'Customer';
+  const config = roleConfigs[formattedRole];
   const Icon = config.icon;
 
   const handleFillDemo = () => {
@@ -225,6 +227,7 @@ export const RoleLoginPage = () => {
                   <button
                     type="button"
                     onClick={() => setShowPass(!showPass)}
+                    aria-label={showPass ? 'Hide password' : 'Show password'}
                     className="absolute right-3.5 top-3 text-slate-500 hover:text-slate-300 transition"
                   >
                     {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -269,6 +272,7 @@ export const RoleLoginPage = () => {
             { r: 'customer', label: 'Customer' },
             { r: 'shopkeeper', label: 'Shopkeeper' },
             { r: 'vendor', label: 'Vendor' },
+            { r: 'warehouse', label: 'Warehouse' },
             { r: 'finance', label: 'Finance' },
             { r: 'admin', label: 'Admin' },
           ].map(({ r, label }) => (
@@ -276,7 +280,7 @@ export const RoleLoginPage = () => {
               key={r}
               to={`/login/${r}`}
               className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition ${
-                r === roleName
+                r === formattedRole.toLowerCase()
                   ? 'bg-white text-slate-900'
                   : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
               }`}
