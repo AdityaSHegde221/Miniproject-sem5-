@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Building, Mail, Lock, Phone, ArrowLeft, AlertCircle } from 'lucide-react';
+import { Building, ArrowLeft, AlertCircle } from 'lucide-react';
 
 export const RegisterVendorPage = () => {
   const navigate = useNavigate();
@@ -117,7 +117,7 @@ export const RegisterVendorPage = () => {
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Contact Phone</label>
               <input
-                type="text"
+                type="tel"
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
