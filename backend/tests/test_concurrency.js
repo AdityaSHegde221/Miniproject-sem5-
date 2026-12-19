@@ -105,7 +105,7 @@ async function runConcurrencyTest() {
       console.log('\n[PASS] TEST PASSED: Row-Level Locking (SELECT ... FOR UPDATE) prevented race condition successfully!');
       console.log('[PASS] Exactly 1 order succeeded, exactly 1 order was blocked, and remaining stock is accurately 2 bags.');
     } else {
-      console.error('\n[FAIL] TEST FAILED: Race condition occurred or counts did not match expected values.');
+      console.error('\n[FAIL] TEST FAILED: Concurrent execution caused inconsistent results.');
       process.exit(1);
     }
 
