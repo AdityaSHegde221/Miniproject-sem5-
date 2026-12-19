@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import StatCard from '../../components/common/StatCard';
-import Badge from '../../components/common/Badge';
-import { Truck, ClipboardCheck, Boxes, AlertTriangle, ArrowRight, CheckCircle2, Clock } from 'lucide-react';
+import { Truck, ClipboardCheck, Boxes, AlertTriangle, ArrowRight } from 'lucide-react';
 
 export const WarehouseHome = () => {
   const { user, profile } = useAuth();
@@ -12,6 +11,7 @@ export const WarehouseHome = () => {
   const [receipts, setReceipts] = useState([]);
   const [inventory, setInventory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchWarehouseData = async () => {
@@ -21,11 +21,12 @@ export const WarehouseHome = () => {
           api.get('/warehouse/receipts'),
           api.get('/warehouse/inventory')
         ]);
-        setIncoming(incRes.data.incomingOrders);
-        setReceipts(grnRes.data.receipts);
-        setInventory(invRes.data.inventory);
+        setIncoming(incRes.data.incomingOrders || []);
+        setReceipts(grnRes.data.receipts || []);
+        setInventory(invRes.data.inventory || []);
       } catch (err) {
         console.error('Failed to load warehouse data:', err);
+        setError(err.response?.data?.message || 'Could not load warehouse data. Please refresh the page.');
       } finally {
         setLoading(false);
       }
@@ -46,7 +47,7 @@ export const WarehouseHome = () => {
             Warehouse Officer: {user?.full_name}
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
-            Location: {profile?.location_code || 'WH-BLR-01'} • Inspect physical vendor deliveries, verify quantities, and issue Goods Receipt Notes (GRN).
+            Location: {profile?.location_code || 'Not assigned'} • Inspect physical vendor deliveries, verify quantities, and issue Goods Receipt Notes (GRN).
           </p>
         </div>
         <Link
@@ -57,6 +58,12 @@ export const WarehouseHome = () => {
           <span>Inspect Incoming Shipments</span>
         </Link>
       </div>
+
+      {error && (
+        <div role="alert" className="p-4 rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 text-xs font-medium">
+          {error}
+        </div>
+      )}
 
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
