@@ -13,7 +13,7 @@ export const PurchaseOrders = () => {
     const fetchOrders = async () => {
       try {
         const res = await api.get('/shopkeeper/orders');
-        setOrders(res.data.orders);
+        setOrders(res.data.orders || []);
       } catch (err) {
         setError(err.response?.data?.message || 'Could not load purchase order history.');
       } finally {
@@ -36,9 +36,11 @@ export const PurchaseOrders = () => {
           {loading ? (
             <div className="p-8 text-center text-slate-400 text-xs">Loading orders...</div>
           ) : orders.length === 0 ? (
-            <div className="p-12 text-center text-slate-500 text-xs font-medium">
-              No purchase orders placed yet.
-            </div>
+            !error && (
+              <div className="p-12 text-center text-slate-500 text-xs font-medium">
+                No purchase orders placed yet.
+              </div>
+            )
           ) : (
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-100">
