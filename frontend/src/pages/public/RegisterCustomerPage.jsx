@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Users, Mail, Lock, User, Building2, Phone, MapPin, ArrowLeft, AlertCircle } from 'lucide-react';
+import { Users, ArrowLeft, AlertCircle } from 'lucide-react';
 
 export const RegisterCustomerPage = () => {
   const navigate = useNavigate();
@@ -14,7 +14,7 @@ export const RegisterCustomerPage = () => {
     phone: '',
     organization: '',
     address: '',
-    department: 'Engineering R&D'
+    department: ''
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -117,7 +117,7 @@ export const RegisterCustomerPage = () => {
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Phone</label>
               <input
-                type="text"
+                type="tel"
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
