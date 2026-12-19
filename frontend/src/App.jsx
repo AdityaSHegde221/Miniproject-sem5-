@@ -1,199 +1,190 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './routes/ProtectedRoute';
 import DashboardLayout from './layouts/DashboardLayout';
 
-// Public Pages
-import LandingPage from './pages/public/LandingPage';
-import AboutPage from './pages/public/AboutPage';
-import FeaturesPage from './pages/public/FeaturesPage';
-import HowItWorksPage from './pages/public/HowItWorksPage';
-import RoleLoginPage from './pages/public/RoleLoginPage';
-import RegisterCustomerPage from './pages/public/RegisterCustomerPage';
-import RegisterVendorPage from './pages/public/RegisterVendorPage';
-import RegisterStaffPage from './pages/public/RegisterStaffPage';
+const lazyPage = (resolver) => lazy(resolver);
 
-// Customer Pages
-import CustomerHome from './pages/customer/CustomerHome';
-import ProductOffers from './pages/customer/ProductOffers';
-import CreateRequest from './pages/customer/CreateRequest';
-import MyRequests from './pages/customer/MyRequests';
-import RequestDetail from './pages/customer/RequestDetail';
-import CustomerProfile from './pages/customer/CustomerProfile';
-import CustomerOrders from './pages/customer/CustomerOrders';
-import CustomerPayments from './pages/customer/CustomerPayments';
-import RetailOrderTrack from './pages/customer/RetailOrderTrack';
+const pages = {
+  Landing: lazyPage(() => import('./pages/public/LandingPage')),
+  About: lazyPage(() => import('./pages/public/AboutPage')),
+  Features: lazyPage(() => import('./pages/public/FeaturesPage')),
+  HowItWorks: lazyPage(() => import('./pages/public/HowItWorksPage')),
+  RoleLogin: lazyPage(() => import('./pages/public/RoleLoginPage')),
+  RegisterCustomer: lazyPage(() => import('./pages/public/RegisterCustomerPage')),
+  RegisterVendor: lazyPage(() => import('./pages/public/RegisterVendorPage')),
+  RegisterStaff: lazyPage(() => import('./pages/public/RegisterStaffPage')),
 
-// Shopkeeper Pages
-import ShopkeeperHome from './pages/shopkeeper/ShopkeeperHome';
-import IncomingRequests from './pages/shopkeeper/IncomingRequests';
-import VendorSearch from './pages/shopkeeper/VendorSearch';
-import ShopkeeperEnquiries from './pages/shopkeeper/VendorEnquiries';
-import PurchaseOrders from './pages/shopkeeper/PurchaseOrders';
-import PurchaseOrderDetails from './pages/shopkeeper/PurchaseOrderDetails';
-import ShopkeeperReports from './pages/shopkeeper/ShopkeeperReports';
-import ShopkeeperProfile from './pages/shopkeeper/ShopkeeperProfile';
-import RetailInventory from './pages/shopkeeper/RetailInventory';
-import ShopkeeperRetailOrders from './pages/shopkeeper/RetailOrders';
+  CustomerHome: lazyPage(() => import('./pages/customer/CustomerHome')),
+  ProductOffers: lazyPage(() => import('./pages/customer/ProductOffers')),
+  CreateRequest: lazyPage(() => import('./pages/customer/CreateRequest')),
+  MyRequests: lazyPage(() => import('./pages/customer/MyRequests')),
+  RequestDetail: lazyPage(() => import('./pages/customer/RequestDetail')),
+  CustomerProfile: lazyPage(() => import('./pages/customer/CustomerProfile')),
+  CustomerOrders: lazyPage(() => import('./pages/customer/CustomerOrders')),
+  CustomerPayments: lazyPage(() => import('./pages/customer/CustomerPayments')),
+  RetailOrderTrack: lazyPage(() => import('./pages/customer/RetailOrderTrack')),
 
-// Vendor Pages
-import VendorHome from './pages/vendor/VendorHome';
-import ProductStock from './pages/vendor/ProductStock';
-import VendorEnquiries from './pages/vendor/VendorEnquiries';
-import VendorOrders from './pages/vendor/VendorOrders';
-import VendorInvoices from './pages/vendor/VendorInvoices';
-import VendorProfile from './pages/vendor/VendorProfile';
+  ShopkeeperHome: lazyPage(() => import('./pages/shopkeeper/ShopkeeperHome')),
+  IncomingRequests: lazyPage(() => import('./pages/shopkeeper/IncomingRequests')),
+  VendorSearch: lazyPage(() => import('./pages/shopkeeper/VendorSearch')),
+  ShopkeeperEnquiries: lazyPage(() => import('./pages/shopkeeper/VendorEnquiries')),
+  PurchaseOrders: lazyPage(() => import('./pages/shopkeeper/PurchaseOrders')),
+  PurchaseOrderDetails: lazyPage(() => import('./pages/shopkeeper/PurchaseOrderDetails')),
+  ShopkeeperReports: lazyPage(() => import('./pages/shopkeeper/ShopkeeperReports')),
+  ShopkeeperProfile: lazyPage(() => import('./pages/shopkeeper/ShopkeeperProfile')),
+  RetailInventory: lazyPage(() => import('./pages/shopkeeper/RetailInventory')),
+  ShopkeeperRetailOrders: lazyPage(() => import('./pages/shopkeeper/RetailOrders')),
 
-// Warehouse Pages
-import WarehouseHome from './pages/warehouse/WarehouseHome';
-import IncomingOrders from './pages/warehouse/IncomingOrders';
-import GoodsReceipt from './pages/warehouse/GoodsReceipt';
-import ReceivedInventory from './pages/warehouse/ReceivedInventory';
-import WarehouseProfile from './pages/warehouse/WarehouseProfile';
+  VendorHome: lazyPage(() => import('./pages/vendor/VendorHome')),
+  ProductStock: lazyPage(() => import('./pages/vendor/ProductStock')),
+  VendorEnquiries: lazyPage(() => import('./pages/vendor/VendorEnquiries')),
+  VendorOrders: lazyPage(() => import('./pages/vendor/VendorOrders')),
+  VendorInvoices: lazyPage(() => import('./pages/vendor/VendorInvoices')),
+  VendorProfile: lazyPage(() => import('./pages/vendor/VendorProfile')),
 
-// Finance Pages
-import FinanceHome from './pages/finance/FinanceHome';
-import FinanceOrders from './pages/finance/FinanceOrders';
-import FinanceReceipts from './pages/finance/FinanceReceipts';
-import FinanceInvoices from './pages/finance/FinanceInvoices';
-import ThreeWayReconciliation from './pages/finance/ThreeWayReconciliation';
-import PaymentRecords from './pages/finance/PaymentRecords';
-import FinanceReports from './pages/finance/FinanceReports';
-import FinanceProfile from './pages/finance/FinanceProfile';
+  WarehouseHome: lazyPage(() => import('./pages/warehouse/WarehouseHome')),
+  IncomingOrders: lazyPage(() => import('./pages/warehouse/IncomingOrders')),
+  GoodsReceipt: lazyPage(() => import('./pages/warehouse/GoodsReceipt')),
+  ReceivedInventory: lazyPage(() => import('./pages/warehouse/ReceivedInventory')),
+  WarehouseProfile: lazyPage(() => import('./pages/warehouse/WarehouseProfile')),
 
-// Admin Pages
-import AdminHome from './pages/admin/AdminHome';
+  FinanceHome: lazyPage(() => import('./pages/finance/FinanceHome')),
+  FinanceOrders: lazyPage(() => import('./pages/finance/FinanceOrders')),
+  FinanceReceipts: lazyPage(() => import('./pages/finance/FinanceReceipts')),
+  FinanceInvoices: lazyPage(() => import('./pages/finance/FinanceInvoices')),
+  ThreeWayReconciliation: lazyPage(() => import('./pages/finance/ThreeWayReconciliation')),
+  PaymentRecords: lazyPage(() => import('./pages/finance/PaymentRecords')),
+  FinanceReports: lazyPage(() => import('./pages/finance/FinanceReports')),
+  FinanceProfile: lazyPage(() => import('./pages/finance/FinanceProfile')),
+
+  AdminHome: lazyPage(() => import('./pages/admin/AdminHome')),
+};
+
+const publicRoutes = [
+  { path: '/', element: <pages.Landing /> },
+  { path: '/about', element: <pages.About /> },
+  { path: '/features', element: <pages.Features /> },
+  { path: '/how-it-works', element: <pages.HowItWorks /> },
+  { path: '/login/:roleName', element: <pages.RoleLogin /> },
+  { path: '/register/customer', element: <pages.RegisterCustomer /> },
+  { path: '/register/vendor', element: <pages.RegisterVendor /> },
+  { path: '/register/shopkeeper', element: <pages.RegisterStaff role="Shopkeeper" /> },
+  { path: '/register/finance', element: <pages.RegisterStaff role="Finance" /> },
+];
+
+const portalRoutes = [
+  {
+    path: '/customer',
+    role: 'Customer',
+    routes: [
+      { path: 'home', element: <pages.CustomerHome /> },
+      { path: 'products/:productId', element: <pages.ProductOffers /> },
+      { path: 'create-request', element: <pages.CreateRequest /> },
+      { path: 'requests', element: <pages.MyRequests /> },
+      { path: 'requests/:id', element: <pages.RequestDetail /> },
+      { path: 'retail-orders/:id', element: <pages.RetailOrderTrack /> },
+      { path: 'orders', element: <pages.CustomerOrders /> },
+      { path: 'payments', element: <pages.CustomerPayments /> },
+      { path: 'profile', element: <pages.CustomerProfile /> },
+    ],
+  },
+  {
+    path: '/shopkeeper',
+    role: 'Shopkeeper',
+    routes: [
+      { path: 'home', element: <pages.ShopkeeperHome /> },
+      { path: 'requests', element: <pages.IncomingRequests /> },
+      { path: 'vendors', element: <pages.VendorSearch /> },
+      { path: 'enquiries', element: <pages.ShopkeeperEnquiries /> },
+      { path: 'orders', element: <pages.PurchaseOrders /> },
+      { path: 'orders/:id', element: <pages.PurchaseOrderDetails /> },
+      { path: 'retail-orders', element: <pages.ShopkeeperRetailOrders /> },
+      { path: 'reports', element: <pages.ShopkeeperReports /> },
+      { path: 'inventory', element: <pages.RetailInventory /> },
+      { path: 'profile', element: <pages.ShopkeeperProfile /> },
+    ],
+  },
+  {
+    path: '/vendor',
+    role: 'Vendor',
+    routes: [
+      { path: 'home', element: <pages.VendorHome /> },
+      { path: 'products', element: <pages.ProductStock /> },
+      { path: 'enquiries', element: <pages.VendorEnquiries /> },
+      { path: 'orders', element: <pages.VendorOrders /> },
+      { path: 'invoices', element: <pages.VendorInvoices /> },
+      { path: 'profile', element: <pages.VendorProfile /> },
+    ],
+  },
+  {
+    path: '/warehouse',
+    role: 'Warehouse',
+    routes: [
+      { path: 'home', element: <pages.WarehouseHome /> },
+      { path: 'incoming-orders', element: <pages.IncomingOrders /> },
+      { path: 'receipts', element: <pages.GoodsReceipt /> },
+      { path: 'inventory', element: <pages.ReceivedInventory /> },
+      { path: 'profile', element: <pages.WarehouseProfile /> },
+    ],
+  },
+  {
+    path: '/finance',
+    role: 'Finance',
+    routes: [
+      { path: 'home', element: <pages.FinanceHome /> },
+      { path: 'purchase-orders', element: <pages.FinanceOrders /> },
+      { path: 'receipts', element: <pages.FinanceReceipts /> },
+      { path: 'invoices', element: <pages.FinanceInvoices /> },
+      { path: 'reconciliation', element: <pages.ThreeWayReconciliation /> },
+      { path: 'payments', element: <pages.PaymentRecords /> },
+      { path: 'reports', element: <pages.FinanceReports /> },
+      { path: 'profile', element: <pages.FinanceProfile /> },
+    ],
+  },
+  {
+    path: '/admin',
+    role: 'Admin',
+    routes: [
+      { path: 'home', element: <pages.AdminHome /> },
+    ],
+  },
+];
+
+const RouteFallback = () => (
+  <div className="min-h-[40vh] flex items-center justify-center" role="status" aria-live="polite">
+    <div className="w-8 h-8 border-4 border-slate-200 border-t-teal-600 rounded-full animate-spin" />
+  </div>
+);
 
 export function App() {
   return (
-    <Routes>
-      {/* Public Routes */}
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/about" element={<AboutPage />} />
-      <Route path="/features" element={<FeaturesPage />} />
-      <Route path="/how-it-works" element={<HowItWorksPage />} />
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        {publicRoutes.map((route) => (
+          <Route key={route.path} path={route.path} element={route.element} />
+        ))}
 
-      {/* Role-Specific Login Routes */}
-      <Route path="/login/:roleName" element={<RoleLoginPage />} />
-      <Route path="/register/customer" element={<RegisterCustomerPage />} />
-      <Route path="/register/vendor" element={<RegisterVendorPage />} />
-      <Route path="/register/shopkeeper" element={<RegisterStaffPage role="Shopkeeper" />} />
-      <Route path="/register/finance" element={<RegisterStaffPage role="Finance" />} />
+        {portalRoutes.map((portal) => (
+          <Route
+            key={portal.path}
+            path={portal.path}
+            element={
+              <ProtectedRoute allowedRoles={[portal.role]}>
+                <DashboardLayout />
+              </ProtectedRoute>
+            }
+          >
+            {portal.routes.map((route) => (
+              <Route key={route.path} path={route.path} element={route.element} />
+            ))}
+            <Route index element={<Navigate to="home" replace />} />
+          </Route>
+        ))}
 
-      {/* Customer Portal Protected Routes */}
-      <Route
-        path="/customer"
-        element={
-          <ProtectedRoute allowedRoles={['Customer']}>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="home" element={<CustomerHome />} />
-        <Route path="products/:productId" element={<ProductOffers />} />
-        <Route path="create-request" element={<CreateRequest />} />
-        <Route path="requests" element={<MyRequests />} />
-        <Route path="requests/:id" element={<RequestDetail />} />
-        <Route path="retail-orders/:id" element={<RetailOrderTrack />} />
-        <Route path="orders" element={<CustomerOrders />} />
-        <Route path="payments" element={<CustomerPayments />} />
-        <Route path="profile" element={<CustomerProfile />} />
-        <Route index element={<Navigate to="home" replace />} />
-      </Route>
-
-      {/* Shopkeeper Portal Protected Routes */}
-      <Route
-        path="/shopkeeper"
-        element={
-          <ProtectedRoute allowedRoles={['Shopkeeper']}>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="home" element={<ShopkeeperHome />} />
-        <Route path="requests" element={<IncomingRequests />} />
-        <Route path="vendors" element={<VendorSearch />} />
-        <Route path="enquiries" element={<ShopkeeperEnquiries />} />
-        <Route path="orders" element={<PurchaseOrders />} />
-        <Route path="orders/:id" element={<PurchaseOrderDetails />} />
-        <Route path="retail-orders" element={<ShopkeeperRetailOrders />} />
-        <Route path="reports" element={<ShopkeeperReports />} />
-        <Route path="inventory" element={<RetailInventory />} />
-        <Route path="profile" element={<ShopkeeperProfile />} />
-        <Route index element={<Navigate to="home" replace />} />
-      </Route>
-
-      {/* Vendor Portal Protected Routes */}
-      <Route
-        path="/vendor"
-        element={
-          <ProtectedRoute allowedRoles={['Vendor']}>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="home" element={<VendorHome />} />
-        <Route path="products" element={<ProductStock />} />
-        <Route path="enquiries" element={<VendorEnquiries />} />
-        <Route path="orders" element={<VendorOrders />} />
-        <Route path="invoices" element={<VendorInvoices />} />
-        <Route path="profile" element={<VendorProfile />} />
-        <Route index element={<Navigate to="home" replace />} />
-      </Route>
-
-      {/* Warehouse Portal Protected Routes */}
-      <Route
-        path="/warehouse"
-        element={
-          <ProtectedRoute allowedRoles={['Warehouse']}>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="home" element={<WarehouseHome />} />
-        <Route path="incoming-orders" element={<IncomingOrders />} />
-        <Route path="receipts" element={<GoodsReceipt />} />
-        <Route path="inventory" element={<ReceivedInventory />} />
-        <Route path="profile" element={<WarehouseProfile />} />
-        <Route index element={<Navigate to="home" replace />} />
-      </Route>
-
-      {/* Finance Portal Protected Routes */}
-      <Route
-        path="/finance"
-        element={
-          <ProtectedRoute allowedRoles={['Finance']}>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="home" element={<FinanceHome />} />
-        <Route path="purchase-orders" element={<FinanceOrders />} />
-        <Route path="receipts" element={<FinanceReceipts />} />
-        <Route path="invoices" element={<FinanceInvoices />} />
-        <Route path="reconciliation" element={<ThreeWayReconciliation />} />
-        <Route path="payments" element={<PaymentRecords />} />
-        <Route path="reports" element={<FinanceReports />} />
-        <Route path="profile" element={<FinanceProfile />} />
-        <Route index element={<Navigate to="home" replace />} />
-      </Route>
-
-      {/* Admin Portal Protected Routes */}
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute allowedRoles={['Admin']}>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="home" element={<AdminHome />} />
-        <Route index element={<Navigate to="home" replace />} />
-      </Route>
-
-      {/* Catch-all fallback */}
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
 
