@@ -1,16 +1,16 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
-import StatCard from '../../components/common/StatCard';
 import Badge from '../../components/common/Badge';
-import { Inbox, Search, ShoppingBag, CheckCircle, ArrowRight, Clock, AlertTriangle, TrendingUp, Users } from 'lucide-react';
+import { Inbox, Search, ShoppingBag, CheckCircle, ArrowRight, Clock, AlertTriangle, TrendingUp } from 'lucide-react';
 
 export const ShopkeeperHome = () => {
   const { user } = useAuth();
   const [requests, setRequests] = useState([]);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -19,10 +19,11 @@ export const ShopkeeperHome = () => {
           api.get('/shopkeeper/requests'),
           api.get('/shopkeeper/orders')
         ]);
-        setRequests(reqRes.data.requests);
-        setOrders(ordRes.data.orders);
+        setRequests(reqRes.data.requests || []);
+        setOrders(ordRes.data.orders || []);
       } catch (err) {
         console.error('Failed to load shopkeeper dashboard data:', err);
+        setError('Could not load dashboard data. Please refresh the page.');
       } finally {
         setLoading(false);
       }
@@ -81,6 +82,8 @@ export const ShopkeeperHome = () => {
           </div>
         )}
       </div>
+
+      {error && <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">{error}</div>}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
