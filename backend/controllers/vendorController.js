@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import pool from '../config/db.js';
 import WorkflowEngine from '../modules/E1-Workflow/workflowEngine.js';
 import ConcurrentStockEngine from '../modules/E4-Concurrent-Stock/stockEngine.js';
@@ -6,7 +7,7 @@ import asyncHandler from '../utils/asyncHandler.js';
 export const getProfile = asyncHandler(async (req, res) => {
   const vendorId = req.user.id;
   const resProfile = await pool.query(
-    `SELECT u.id, u.email, u.full_name, u.phone, vp.* 
+    `SELECT vp.*, u.id, u.email, u.full_name, u.phone
      FROM users u
      LEFT JOIN vendor_profiles vp ON u.id = vp.user_id
      WHERE u.id = $1`,
@@ -70,7 +71,8 @@ export const updateStock = asyncHandler(async (req, res) => {
     return res.status(400).json({ success: false, message: 'productId, availableStock, and unitPrice are required.' });
   }
 
-  if (Number(availableStock) < 0 || Number(unitPrice) <= 0) {
+  if (!Number.isSafeInteger(Number(availableStock)) || Number(availableStock) < 0
+    || !Number.isFinite(Number(unitPrice)) || Number(unitPrice) <= 0) {
     return res.status(400).json({ success: false, message: 'Stock cannot be negative and price must be greater than zero.' });
   }
 
@@ -217,6 +219,9 @@ export const respondToEnquiry = async (req, res, next) => {
     if (availableQuantity === undefined || quotedPrice === undefined) {
       return res.status(400).json({ success: false, message: 'availableQuantity and quotedPrice are required.' });
     }
+    if (status && !['Accepted', 'Declined'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Status must be Accepted or Declined.' });
+    }
 
     await client.query('BEGIN');
 
@@ -228,6 +233,7 @@ export const respondToEnquiry = async (req, res, next) => {
     );
 
     if (enqResult.rows.length === 0) {
+      await client.query('ROLLBACK');
       return res.status(404).json({ success: false, message: 'Enquiry not found or access denied.' });
     }
 
@@ -439,7 +445,7 @@ export const createInvoice = async (req, res, next) => {
       return res.status(409).json({ success: false, message: 'An invoice has already been generated for this purchase order.' });
     }
 
-    const finalInvoiceNumber = invoiceNumberInput || `INV-${Date.now().toString().slice(-6)}`;
+    const finalInvoiceNumber = invoiceNumberInput || `INV-${randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase()}`;
     const calculatedTotal = Number((quantity * unitPrice).toFixed(2));
 
     const invResult = await client.query(
