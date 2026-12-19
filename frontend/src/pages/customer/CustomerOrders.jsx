@@ -1,10 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import api from '../../services/api';
-import { formatCurrency, getApiErrorMessage } from '../../utils/format';
-import { ArrowRight, CheckCircle2, CreditCard, PackageCheck, RefreshCw, Store } from 'lucide-react';
+import { ArrowRight, CreditCard, PackageCheck, RefreshCw, Store } from 'lucide-react';
 
-const money = formatCurrency;
+const money = (value) => `₹${Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const statusClass = (status) => {
   if (status === 'Rejected' || status === 'ReceiptMismatch') return 'bg-rose-50 text-rose-700';
@@ -18,12 +17,7 @@ const CustomerOrders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [busyOrderId, setBusyOrderId] = useState(null);
   const [error, setError] = useState('');
-  const [messages, setMessages] = useState({});
-  const [receivedQuantities, setReceivedQuantities] = useState({});
-  const [paymentMethods, setPaymentMethods] = useState({});
-  const [paymentReferences, setPaymentReferences] = useState({});
 
   const loadOrders = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
@@ -33,7 +27,7 @@ const CustomerOrders = () => {
       const response = await api.get('/customer/retail-orders');
       setOrders(response.data.orders || []);
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError, 'Could not load your purchase journey.'));
+      setError(requestError.response?.data?.message || 'Could not load your purchase journey.');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -44,6 +38,7 @@ const CustomerOrders = () => {
     loadOrders();
   }, [loadOrders]);
 
+  // Open and scroll to #shop-.. or #order-.. when the page link has a hash
   useEffect(() => {
     if (loading || !location.hash) return;
     const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
@@ -52,71 +47,24 @@ const CustomerOrders = () => {
     target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [loading, location.hash, orders]);
 
+  // Paid (Completed) orders grouped by shop
   const shopGroups = useMemo(() => {
     const groups = new Map();
-    const journeyOrders = orders.filter((order) => order.status === 'Completed');
-    for (const order of journeyOrders) {
+    for (const order of orders.filter((o) => o.status === 'Completed')) {
       const key = String(order.shopkeeper_id);
       if (!groups.has(key)) {
-        groups.set(key, {
-          id: key,
-          storeName: order.store_name,
-          branch: order.branch,
-          orders: [],
-        });
+        groups.set(key, { id: key, storeName: order.store_name, branch: order.branch, orders: [] });
       }
       groups.get(key).orders.push(order);
     }
     return Array.from(groups.values());
   }, [orders]);
 
+  // Orders still in progress (receipt and payment happen on the order tracking page)
   const activeOrders = useMemo(
     () => orders.filter((order) => !['Completed', 'Rejected'].includes(order.status)),
     [orders]
   );
-
-  const confirmReceipt = async (order, event) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const receivedQuantity = Number(formData.get('receivedQuantity'));
-    setBusyOrderId(order.id);
-    setMessages((current) => ({ ...current, [order.id]: null }));
-    try {
-      const response = await api.post(`/customer/retail-orders/${order.id}/receipt`, { receivedQuantity });
-      setMessages((current) => ({ ...current, [order.id]: { success: response.data.message } }));
-      await loadOrders(true);
-    } catch (requestError) {
-      setMessages((current) => ({
-        ...current,
-        [order.id]: { error: requestError.response?.data?.message || 'Could not confirm receipt. Please try again.' }
-      }));
-      await loadOrders(true);
-    } finally {
-      setBusyOrderId(null);
-    }
-  };
-
-  const submitPayment = async (order, event) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    setBusyOrderId(order.id);
-    setMessages((current) => ({ ...current, [order.id]: null }));
-    try {
-      const response = await api.post(`/customer/retail-orders/${order.id}/payments`, {
-        paymentMethod: formData.get('paymentMethod'),
-        referenceNumber: formData.get('referenceNumber'),
-      });
-      setMessages((current) => ({ ...current, [order.id]: { success: response.data.message } }));
-      await loadOrders(true);
-    } catch (requestError) {
-      setMessages((current) => ({
-        ...current,
-        [order.id]: { error: requestError.response?.data?.message || 'Could not record payment. Please try again.' }
-      }));
-    } finally {
-      setBusyOrderId(null);
-    }
-  };
 
   return (
     <div className="space-y-6">
@@ -173,7 +121,7 @@ const CustomerOrders = () => {
                     </div>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                       <span className="text-xs font-semibold text-slate-600">
-                        {order.quantity} {order.unit} · {formatCurrency(order.invoice_total || order.total_amount)}
+                        {order.quantity} {order.unit} · {money(order.invoice_total || order.total_amount)}
                       </span>
                       <Link
                         to={`/customer/retail-orders/${order.id}`}
@@ -188,13 +136,13 @@ const CustomerOrders = () => {
             </section>
           )}
 
-          {shopGroups.length === 0 ? (
+          {shopGroups.length === 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
               <PackageCheck className="mx-auto h-9 w-9 text-slate-300" />
               <p className="mt-3 text-sm font-bold text-slate-700">No completed paid purchases yet</p>
               <p className="mt-1 text-xs text-slate-500">Your completed purchases will be grouped by shop here after payment is recorded.</p>
             </div>
-          ) : null}
+          )}
 
           {shopGroups.map((shop) => {
             const progressSteps = [
@@ -233,116 +181,41 @@ const CustomerOrders = () => {
                     </ol>
                   </section>
                   <div className="grid gap-4 lg:grid-cols-2">
-                    {shop.orders.map((order) => {
-            const message = messages[order.id];
-            const paymentMethod = paymentMethods[order.id] || 'Cash';
-            const needsReceipt = ['Invoiced', 'ReceiptMismatch'].includes(order.status);
-            return (
-              <article id={`order-${order.id}`} key={order.id} className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-mono text-xs font-bold text-emerald-700">{order.order_number}</p>
-                    <h2 className="mt-1 text-base font-black text-slate-900">{order.product_name}</h2>
-                    <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
-                      <Store className="h-3.5 w-3.5" /> {order.store_name}{order.branch ? ` · ${order.branch}` : ''}
-                    </p>
-                  </div>
-                  <span className={`rounded-full px-3 py-1 text-[10px] font-extrabold ${statusClass(order.status)}`}>{order.status}</span>
-                </div>
-                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-xs">
-                  <div><p className="text-slate-400">Requested quantity</p><p className="mt-1 font-bold text-slate-800">{order.quantity} {order.unit}</p></div>
-                  <div><p className="text-slate-400">Shop price</p><p className="mt-1 font-bold text-slate-800">{money(order.unit_price)} / {order.unit}</p></div>
-                  <div><p className="text-slate-400">Order total</p><p className="mt-1 font-bold text-slate-800">{money(order.total_amount)}</p></div>
-                  <div><p className="text-slate-400">Requested</p><p className="mt-1 font-bold text-slate-800">{new Date(order.created_at).toLocaleDateString('en-IN')}</p></div>
-                </div>
+                    {shop.orders.map((order) => (
+                      <article id={`order-${order.id}`} key={order.id} className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="font-mono text-xs font-bold text-emerald-700">{order.order_number}</p>
+                            <h2 className="mt-1 text-base font-black text-slate-900">{order.product_name}</h2>
+                            <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                              <Store className="h-3.5 w-3.5" /> {order.store_name}{order.branch ? ` · ${order.branch}` : ''}
+                            </p>
+                          </div>
+                          <span className={`rounded-full px-3 py-1 text-[10px] font-extrabold ${statusClass(order.status)}`}>{order.status}</span>
+                        </div>
+                        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-xs">
+                          <div><p className="text-slate-400">Requested quantity</p><p className="mt-1 font-bold text-slate-800">{order.quantity} {order.unit}</p></div>
+                          <div><p className="text-slate-400">Shop price</p><p className="mt-1 font-bold text-slate-800">{money(order.unit_price)} / {order.unit}</p></div>
+                          <div><p className="text-slate-400">Order total</p><p className="mt-1 font-bold text-slate-800">{money(order.total_amount)}</p></div>
+                          <div><p className="text-slate-400">Requested</p><p className="mt-1 font-bold text-slate-800">{new Date(order.created_at).toLocaleDateString('en-IN')}</p></div>
+                        </div>
 
-                {order.status === 'Interested' && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">Waiting for the shopkeeper to confirm or decline this request. Refresh status to check for an update.</p>}
-                {order.status === 'Accepted' && <p className="mt-4 rounded-xl bg-blue-50 p-3 text-xs text-blue-800">Your order is confirmed and the listed stock has been reserved. Waiting for the shopkeeper to issue your invoice.</p>}
-                {order.status === 'Rejected' && <p className="mt-4 rounded-xl bg-rose-50 p-3 text-xs text-rose-800">The shopkeeper could not confirm this request. You can choose another shop from the grocery comparison.</p>}
+                        {order.invoice_number && (
+                          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+                            <p className="font-bold text-slate-800">Invoice {order.invoice_number}</p>
+                            <p className="mt-1 text-slate-600">{order.invoice_quantity} {order.unit} × {money(order.invoice_unit_price)} = <strong>{money(order.invoice_total)}</strong></p>
+                          </div>
+                        )}
 
-                {order.invoice_number && (
-                  <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-                    <p className="font-bold text-slate-800">Invoice {order.invoice_number}</p>
-                    <p className="mt-1 text-slate-600">{order.invoice_quantity} {order.unit} × {money(order.invoice_unit_price)} = <strong>{money(order.invoice_total)}</strong></p>
-                  </div>
-                )}
-
-                {needsReceipt && (
-                  <form onSubmit={(event) => confirmReceipt(order, event)} className="mt-4 space-y-3 rounded-xl border border-blue-100 bg-blue-50/60 p-4">
-                    <label className="block text-xs font-bold text-slate-700">
-                      After you receive and check this grocery, enter the quantity received ({order.unit})
-                      <input
-                        name="receivedQuantity"
-                        type="number"
-                        min="0"
-                        max="500"
-                        required
-                        value={receivedQuantities[order.id] ?? String(order.invoice_quantity ?? order.quantity)}
-                        onChange={(event) => setReceivedQuantities((current) => ({ ...current, [order.id]: event.target.value }))}
-                        className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500"
-                      />
-                    </label>
-                    <p className="text-[11px] text-slate-600">Confirm only after you have received the products. Payment is enabled only when the received quantity matches the order and invoice.</p>
-                    <button type="submit" disabled={busyOrderId === order.id} className="rounded-lg bg-blue-700 px-4 py-2 text-xs font-bold text-white hover:bg-blue-800 disabled:opacity-50">
-                      {busyOrderId === order.id ? 'Checking receipt...' : 'Confirm received products'}
-                    </button>
-                  </form>
-                )}
-
-                {order.status === 'ReceiptMismatch' && order.mismatch_details && (
-                  <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{order.mismatch_details} Check your invoice and try confirming the actual received quantity again.</p>
-                )}
-
-                {order.status === 'ReceiptConfirmed' && order.receipt_matched && (
-                  <form onSubmit={(event) => submitPayment(order, event)} className="mt-4 space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
-                    <p className="flex items-center gap-2 text-xs font-bold text-emerald-800"><CheckCircle2 className="h-4 w-4" /> Receipt matches the order and shop invoice.</p>
-                    <label className="block text-xs font-bold text-slate-700">
-                      Payment method
-                      <select
-                        name="paymentMethod"
-                        value={paymentMethod}
-                        onChange={(event) => setPaymentMethods((current) => ({ ...current, [order.id]: event.target.value }))}
-                        className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                      >
-                        {['Cash', 'UPI', 'Card', 'Bank transfer', 'Other'].map((method) => <option key={method} value={method}>{method}</option>)}
-                      </select>
-                    </label>
-                    {paymentMethod !== 'Cash' && (
-                      <label className="block text-xs font-bold text-slate-700">
-                        Payment reference
-                        <input
-                          name="referenceNumber"
-                          required
-                          maxLength="100"
-                          value={paymentReferences[order.id] || ''}
-                          onChange={(event) => setPaymentReferences((current) => ({ ...current, [order.id]: event.target.value }))}
-                          placeholder="Enter transaction/reference number"
-                          className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                        />
-                      </label>
-                    )}
-                    <p className="text-xs text-slate-700">Record payment of <strong>{money(order.invoice_total)}</strong> only after paying the shopkeeper.</p>
-                    <button type="submit" disabled={busyOrderId === order.id} className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50">
-                      {busyOrderId === order.id ? 'Recording payment...' : 'Record payment'}
-                    </button>
-                  </form>
-                )}
-
-                {order.status === 'Completed' && (
-                  <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
-                    <p className="font-bold">Purchase completed{order.payment_number ? ` · ${order.payment_number}` : ''}</p>
-                    {order.payment_amount && <p className="mt-1">Paid {money(order.payment_amount)} by {order.payment_method}.</p>}
-                    <Link to="/customer/payments" className="mt-2 inline-flex items-center gap-1 font-bold underline">
-                      View payment history <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                )}
-
-                {message?.error && <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{message.error}</p>}
-                {message?.success && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800">{message.success}</p>}
-              </article>
-            );
-                    })}
+                        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+                          <p className="font-bold">Purchase completed{order.payment_number ? ` · ${order.payment_number}` : ''}</p>
+                          {order.payment_amount && <p className="mt-1">Paid {money(order.payment_amount)} by {order.payment_method}.</p>}
+                          <Link to="/customer/payments" className="mt-2 inline-flex items-center gap-1 font-bold underline">
+                            View payment history <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </div>
+                      </article>
+                    ))}
                   </div>
                 </div>
               </details>
