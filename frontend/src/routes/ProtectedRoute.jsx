@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { ShieldAlert, LogIn, ArrowLeft } from 'lucide-react';
+import { ShieldAlert, ArrowLeft } from 'lucide-react';
 
 export const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, loading } = useAuth();
@@ -19,7 +19,7 @@ export const ProtectedRoute = ({ children, allowedRoles }) => {
   }
 
   if (!user) {
-    const rolePrefix = allowedRoles ? allowedRoles[0].toLowerCase() : 'customer';
+    const rolePrefix = allowedRoles?.[0]?.toLowerCase() || 'customer';
     return <Navigate to={`/login/${rolePrefix}`} state={{ from: location }} replace />;
   }
 
