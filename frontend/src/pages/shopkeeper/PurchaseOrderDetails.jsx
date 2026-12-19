@@ -12,6 +12,25 @@ const formatDay = (value) => (value ? new Date(`${String(value).slice(0, 10)}T00
 // Shows ₹ with 2 decimals, or "—" when there is no amount
 const money = (value) => (value == null || isNaN(Number(value)) ? '—' : `₹${Number(value).toFixed(2)}`);
 
+// "Label: value" line used in the invoice and payment boxes
+const Line = ({ label, children, className }) => (
+  <p className={className}>{label}: <strong>{children}</strong></p>
+);
+
+// Supplier / Shop block in the bill
+const Party = ({ title, name, person, phone, address }) => (
+  <section>
+    <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{title}</h3>
+    <p className="mt-2 text-sm font-bold text-slate-800">{name}</p>
+    <p className="mt-1 text-xs text-slate-600">{person}</p>
+    {phone && <p className="mt-1 text-xs text-slate-600">{phone}</p>}
+    {address && <p className="mt-1 text-xs text-slate-600">{address}</p>}
+  </section>
+);
+
+const inputClass = 'mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-xs';
+const labelClass = 'block text-[11px] font-semibold text-slate-700';
+
 const PurchaseOrderDetails = () => {
   const { id } = useParams();
   const [order, setOrder] = useState(null);
@@ -51,15 +70,14 @@ const PurchaseOrderDetails = () => {
     setError('');
     setMessage('');
 
-    const ordered = Number(order.quantity);
     const received = Number(receivedQuantity);
     const damaged = Number(damagedQuantity);
 
-    if (![received, damaged].every((n) => Number.isInteger(n) && n >= 0)) {
+    if (!Number.isInteger(received) || !Number.isInteger(damaged) || received < 0 || damaged < 0) {
       return setError('Quantities must be whole numbers and cannot be negative.');
     }
-    if (received > ordered) {
-      return setError(`Received quantity cannot be more than the ordered quantity (${ordered}).`);
+    if (received > Number(order.quantity)) {
+      return setError(`Received quantity cannot be more than the ordered quantity (${order.quantity}).`);
     }
     if (damaged > received) {
       return setError('Damaged quantity cannot be more than the received quantity.');
@@ -91,6 +109,8 @@ const PurchaseOrderDetails = () => {
       </div>
     );
   }
+
+  const shipped = order.status === 'Shipped';
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
@@ -126,20 +146,20 @@ const PurchaseOrderDetails = () => {
 
         {/* Supplier and shop */}
         <div className="grid gap-5 py-5 sm:grid-cols-2">
-          <section>
-            <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Supplier</h3>
-            <p className="mt-2 text-sm font-bold text-slate-800">{order.vendor_company || order.vendor_name}</p>
-            <p className="mt-1 text-xs text-slate-600">{order.vendor_name}</p>
-            {order.vendor_phone && <p className="mt-1 text-xs text-slate-600">{order.vendor_phone}</p>}
-            {order.vendor_address && <p className="mt-1 text-xs text-slate-600">{order.vendor_address}</p>}
-          </section>
-          <section>
-            <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Shop</h3>
-            <p className="mt-2 text-sm font-bold text-slate-800">{order.store_name || 'Shop'}{order.branch ? ` · ${order.branch}` : ''}</p>
-            <p className="mt-1 text-xs text-slate-600">{order.shopkeeper_name}</p>
-            {order.shopkeeper_phone && <p className="mt-1 text-xs text-slate-600">{order.shopkeeper_phone}</p>}
-            {order.shop_address && <p className="mt-1 text-xs text-slate-600">{order.shop_address}</p>}
-          </section>
+          <Party
+            title="Supplier"
+            name={order.vendor_company || order.vendor_name}
+            person={order.vendor_name}
+            phone={order.vendor_phone}
+            address={order.vendor_address}
+          />
+          <Party
+            title="Shop"
+            name={`${order.store_name || 'Shop'}${order.branch ? ` · ${order.branch}` : ''}`}
+            person={order.shopkeeper_name}
+            phone={order.shopkeeper_phone}
+            address={order.shop_address}
+          />
         </div>
 
         {/* Bill line */}
@@ -181,46 +201,26 @@ const PurchaseOrderDetails = () => {
               Vendor dispatches the goods and submits an invoice. Record the actual received quantity here to create the GRN for Finance.
             </p>
 
-            {order.status === 'Shipped' && !order.invoice_number && (
+            {shipped && !order.invoice_number && (
               <p className="mt-3 rounded-lg bg-amber-50 p-2 text-[11px] text-amber-800">Waiting for the vendor to submit its invoice after dispatch.</p>
             )}
 
-            {order.status === 'Shipped' && order.invoice_number && (
+            {shipped && order.invoice_number && (
               <form onSubmit={confirmReceipt} className="mt-3 space-y-3 rounded-lg border border-teal-100 bg-white p-3 print:hidden">
-                <label className="block text-[11px] font-semibold text-slate-700">
+                <label className={labelClass}>
                   Actual quantity received ({order.product_unit})
-                  <input
-                    type="number"
-                    min="0"
-                    max={order.quantity}
-                    step="1"
-                    required
-                    value={receivedQuantity}
-                    onChange={(e) => setReceivedQuantity(e.target.value)}
-                    className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-xs"
-                  />
+                  <input type="number" min="0" max={order.quantity} step="1" required value={receivedQuantity}
+                    onChange={(e) => setReceivedQuantity(e.target.value)} className={inputClass} />
                 </label>
-                <label className="block text-[11px] font-semibold text-slate-700">
+                <label className={labelClass}>
                   Damaged quantity
-                  <input
-                    type="number"
-                    min="0"
-                    max={receivedQuantity || order.quantity}
-                    step="1"
-                    required
-                    value={damagedQuantity}
-                    onChange={(e) => setDamagedQuantity(e.target.value)}
-                    className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-xs"
-                  />
+                  <input type="number" min="0" max={receivedQuantity || order.quantity} step="1" required value={damagedQuantity}
+                    onChange={(e) => setDamagedQuantity(e.target.value)} className={inputClass} />
                 </label>
-                <label className="block text-[11px] font-semibold text-slate-700">
+                <label className={labelClass}>
                   Receipt remarks (optional)
-                  <input
-                    value={receiptRemarks}
-                    maxLength={2000}
-                    onChange={(e) => setReceiptRemarks(e.target.value)}
-                    className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2 text-xs"
-                  />
+                  <input value={receiptRemarks} maxLength={2000}
+                    onChange={(e) => setReceiptRemarks(e.target.value)} className={inputClass} />
                 </label>
                 <p className="text-[10px] text-slate-500">Missing units are calculated from the PO quantity. Confirm only after physically checking this delivery.</p>
                 <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-[11px] font-bold text-white disabled:opacity-50">
@@ -246,10 +246,10 @@ const PurchaseOrderDetails = () => {
           {/* Vendor invoice */}
           <section className="rounded-xl bg-slate-50 p-4">
             <h3 className="text-xs font-bold text-slate-800">Vendor invoice</h3>
-            <p className="mt-2 text-xs text-slate-700">Number: <strong>{order.invoice_number || 'Not submitted'}</strong></p>
-            <p className="mt-1 text-xs text-slate-700">Status: <strong>{order.invoice_status || 'Pending'}</strong></p>
-            <p className="mt-1 text-xs text-slate-700">Invoice date: <strong>{formatDay(order.invoice_date)}</strong></p>
-            <p className="mt-1 text-xs text-slate-700">Invoice amount: <strong>{money(order.invoice_amount)}</strong></p>
+            <Line label="Number" className="mt-2 text-xs text-slate-700">{order.invoice_number || 'Not submitted'}</Line>
+            <Line label="Status" className="mt-1 text-xs text-slate-700">{order.invoice_status || 'Pending'}</Line>
+            <Line label="Invoice date" className="mt-1 text-xs text-slate-700">{formatDay(order.invoice_date)}</Line>
+            <Line label="Invoice amount" className="mt-1 text-xs text-slate-700">{money(order.invoice_amount)}</Line>
           </section>
         </div>
 
@@ -258,7 +258,7 @@ const PurchaseOrderDetails = () => {
           <h3 className="text-xs font-bold text-slate-800">Finance three-way review</h3>
           {order.reconciliation_status ? (
             <div className="mt-2 space-y-1 text-xs">
-              <p>Status: <strong>{order.reconciliation_status}</strong></p>
+              <Line label="Status">{order.reconciliation_status}</Line>
               {order.is_matched ? (
                 <p className="font-semibold text-emerald-700">PO, GRN and invoice match. Finance can record the payment.</p>
               ) : (
@@ -280,12 +280,12 @@ const PurchaseOrderDetails = () => {
           <h3 className="text-xs font-bold text-slate-800">Payment transaction</h3>
           {order.payment_number ? (
             <div className="mt-2 grid gap-2 text-xs text-slate-700 sm:grid-cols-2">
-              <p>Transaction: <strong>{order.payment_number}</strong></p>
-              <p>Status: <strong>{order.payment_status}</strong></p>
-              <p>Method: <strong>{order.payment_method}</strong></p>
-              <p>Reference: <strong>{order.reference_number}</strong></p>
-              <p>Amount: <strong>{money(order.payment_amount)}</strong></p>
-              <p>Paid on: <strong>{formatDate(order.payment_date)}</strong></p>
+              <Line label="Transaction">{order.payment_number}</Line>
+              <Line label="Status">{order.payment_status}</Line>
+              <Line label="Method">{order.payment_method}</Line>
+              <Line label="Reference">{order.reference_number}</Line>
+              <Line label="Amount">{money(order.payment_amount)}</Line>
+              <Line label="Paid on">{formatDate(order.payment_date)}</Line>
             </div>
           ) : (
             <p className="mt-2 text-xs text-slate-500">No payment transaction has been recorded yet.</p>
