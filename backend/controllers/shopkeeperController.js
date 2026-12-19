@@ -108,6 +108,7 @@ export const approveRequest = async (req, res, next) => {
     );
 
     if (reqResult.rows.length === 0) {
+      await client.query('ROLLBACK');
       return res.status(404).json({ success: false, message: 'Request not found.' });
     }
 
@@ -165,7 +166,7 @@ export const rejectRequest = async (req, res, next) => {
     const { reason } = req.body;
     const shopkeeperId = req.user.id;
 
-    if (!reason || reason.trim().length === 0) {
+    if (typeof reason !== 'string' || reason.trim().length === 0) {
       return res.status(400).json({ success: false, message: 'Please provide a reason for rejection.' });
     }
 
@@ -177,6 +178,7 @@ export const rejectRequest = async (req, res, next) => {
     );
 
     if (reqResult.rows.length === 0) {
+      await client.query('ROLLBACK');
       return res.status(404).json({ success: false, message: 'Request not found.' });
     }
 
@@ -530,11 +532,12 @@ export const sendEnquiry = async (req, res, next) => {
     );
 
     if (reqResult.rows.length === 0) {
+      await client.query('ROLLBACK');
       return res.status(404).json({ success: false, message: 'Request not found.' });
     }
 
     const request = reqResult.rows[0];
-    const enquiryCode = `ENQ-${Date.now().toString().slice(-6)}`;
+    const enquiryCode = `ENQ-${randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase()}`;
 
     const enqResult = await client.query(
       `INSERT INTO vendor_enquiries (enquiry_code, request_id, shopkeeper_id, vendor_id, product_id, quantity, notes, status)
@@ -596,7 +599,9 @@ export const getEnquiries = asyncHandler(async (req, res) => {
      JOIN users v ON ve.vendor_id = v.id
      JOIN purchase_requests pr ON ve.request_id = pr.id
      LEFT JOIN vendor_enquiry_responses ver ON ver.enquiry_id = ve.id
-     ORDER BY ve.created_at DESC`
+     WHERE ve.shopkeeper_id = $1
+     ORDER BY ve.created_at DESC`,
+    [req.user.id]
   );
 
   res.json({ success: true, enquiries: enquiriesRows.rows });
