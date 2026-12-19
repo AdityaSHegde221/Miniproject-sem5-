@@ -94,7 +94,7 @@ const RegisterStaffPage = ({ role }) => {
             </label>
             <label className="text-xs font-semibold text-slate-400">
               Phone
-              <input name="phone" value={values.phone} onChange={handleChange} className={`${fieldClass} mt-1.5`} />
+              <input type="tel" name="phone" value={values.phone} onChange={handleChange} className={`${fieldClass} mt-1.5`} />
             </label>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
