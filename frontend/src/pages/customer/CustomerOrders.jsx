@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import api from '../../services/api';
+import { formatCurrency, getApiErrorMessage } from '../../utils/format';
 import { ArrowRight, CheckCircle2, CreditCard, PackageCheck, RefreshCw, Store } from 'lucide-react';
 
-const money = (value) => `₹${Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const money = formatCurrency;
 
 const statusClass = (status) => {
   if (status === 'Rejected' || status === 'ReceiptMismatch') return 'bg-rose-50 text-rose-700';
@@ -32,7 +33,7 @@ const CustomerOrders = () => {
       const response = await api.get('/customer/retail-orders');
       setOrders(response.data.orders || []);
     } catch (requestError) {
-      setError(requestError.response?.data?.message || 'Could not load your purchase journey.');
+      setError(getApiErrorMessage(requestError, 'Could not load your purchase journey.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -172,7 +173,7 @@ const CustomerOrders = () => {
                     </div>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                       <span className="text-xs font-semibold text-slate-600">
-                        {order.quantity} {order.unit} · {money(order.invoice_total || order.total_amount)}
+                        {order.quantity} {order.unit} · {formatCurrency(order.invoice_total || order.total_amount)}
                       </span>
                       <Link
                         to={`/customer/retail-orders/${order.id}`}

@@ -16,6 +16,7 @@ import {
   X
 } from 'lucide-react';
 import api from '../../services/api';
+import { formatCurrency, formatDate, getApiErrorMessage } from '../../utils/format';
 
 const tabs = [
   { id: 'overview', label: 'Overview', icon: ShieldCheck },
@@ -37,9 +38,9 @@ const emptyData = {
   orders: []
 };
 
-const errorText = (error, fallback) => error.response?.data?.message || fallback;
-const dateText = (value) => value ? new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString() : '—';
-const moneyText = (value) => `₹${Number(value || 0).toFixed(2)}`;
+const errorText = (error, fallback) => getApiErrorMessage(error, fallback);
+const dateText = formatDate;
+const moneyText = formatCurrency;
 
 const AdminHome = () => {
   const [activeTab, setActiveTab] = useState('overview');
