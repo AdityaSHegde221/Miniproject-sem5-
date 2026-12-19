@@ -27,7 +27,7 @@ export class WorkflowEngine {
   static validateTransition(currentStatus, targetStatus) {
     const allowed = VALID_TRANSITIONS[currentStatus];
     if (!allowed || !allowed.includes(targetStatus)) {
-      const error = new Error(`Invalid lifecycle transition from '${currentStatus}' to '${targetStatus}'.`);
+      const error = new Error(`Invalid transition from '${currentStatus}' to '${targetStatus}'.`);
       error.statusCode = 400;
       throw error;
     }
