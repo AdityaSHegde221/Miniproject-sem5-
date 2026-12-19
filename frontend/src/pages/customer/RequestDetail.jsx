@@ -51,9 +51,12 @@ export const RequestDetail = () => {
       title: 'Reconciliation & Payment',
       role: 'Finance Officer',
       completed: request.status === 'Completed',
-      time: request.payment_number ? 'Paid & Fulfilled' : 'Pending reconciliation',
+      failed: request.status === 'Rejected',
+      time: request.payment_number ? 'Paid & Fulfilled' : request.status === 'Rejected' ? 'Rejected' : 'Pending reconciliation',
       desc: request.payment_number
         ? `Paid via ${request.payment_number}. Workflow 100% completed.`
+        : request.status === 'Rejected'
+        ? 'This request was rejected, so no payment will be made.'
         : 'Three-way matching and payment recording pending'
     }
   ];
