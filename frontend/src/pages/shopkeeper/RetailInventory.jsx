@@ -25,6 +25,7 @@ export const RetailInventory = () => {
   const [deletingProductId, setDeletingProductId] = useState(null);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [editError, setEditError] = useState('');
 
   const fetchProducts = async () => {
     setError('');
@@ -48,6 +49,7 @@ export const RetailInventory = () => {
     setPrice(product.unit_price ?? '');
     setExpiryDate(product.expiry_date?.slice(0, 10) || defaultExpiryDate());
     setFeedback('');
+    setEditError('');
   };
 
   const saveListing = async (event) => {
@@ -56,6 +58,7 @@ export const RetailInventory = () => {
 
     setSaving(true);
     setFeedback('');
+    setEditError('');
     try {
       await api.put(`/shopkeeper/inventory/${editingProduct.product_id}`, {
         availableStock: Number(stock),
@@ -66,7 +69,7 @@ export const RetailInventory = () => {
       setFeedback(`${editingProduct.product_name} listing saved.`);
       await fetchProducts();
     } catch (err) {
-      setFeedback(err.response?.data?.message || 'Could not save this listing.');
+      setEditError(err.response?.data?.message || 'Could not save this listing.');
     } finally {
       setSaving(false);
     }
@@ -94,7 +97,7 @@ export const RetailInventory = () => {
       setFeedback(`${productName} was added to the catalog and your shop.`);
       await fetchProducts();
     } catch (err) {
-      setCreateError(err.response?.data?.message || 'Could not add  this product.');
+      setCreateError(err.response?.data?.message || 'Could not add this product.');
     } finally {
       setSaving(false);
     }
@@ -116,6 +119,7 @@ export const RetailInventory = () => {
     }
   };
 
+  const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, used to block past expiry dates
   const listedProducts = products.filter((product) => product.available_stock !== null);
   const unlistedProducts = products.filter((product) => product.available_stock === null);
 
@@ -306,7 +310,7 @@ export const RetailInventory = () => {
               </div>
               <label className="block text-xs font-bold text-slate-700">
                 Expiry date
-                <input name="expiryDate" type="date" defaultValue={defaultExpiryDate()} required className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-emerald-500" />
+                <input name="expiryDate" type="date" min={today} defaultValue={defaultExpiryDate()} required className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-emerald-500" />
               </label>
               {createError && <p role="alert" className="text-xs font-medium text-rose-700">{createError}</p>}
               <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
@@ -356,13 +360,14 @@ export const RetailInventory = () => {
                 Expiry date
                 <input
                   type="date"
+                  min={today}
                   required
                   value={expiryDate}
                   onChange={(event) => setExpiryDate(event.target.value)}
                   className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm text-slate-900 outline-none focus:border-emerald-500"
                 />
               </label>
-              {feedback && <p role="alert" className="flex items-center gap-2 text-xs text-rose-700"><AlertCircle className="h-4 w-4" /> {feedback}</p>}
+              {editError && <p role="alert" className="flex items-center gap-2 text-xs text-rose-700"><AlertCircle className="h-4 w-4" /> {editError}</p>}
               <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
                 <button type="button" onClick={() => setEditingProduct(null)} className="rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-200">
                   Cancel
