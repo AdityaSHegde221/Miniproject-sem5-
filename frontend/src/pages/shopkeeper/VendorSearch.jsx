@@ -472,7 +472,7 @@ const VendorSearch = () => {
                         )}
                       </div>
                       <p className="mt-1 text-[11px] text-slate-500">
-                        {vendor.company_name || 'Wholesale supplier'} · Rating ★ {vendor.rating || '4.5'}
+                        {vendor.company_name || 'Wholesale supplier'} · Rating  {vendor.rating || '4.5'}
                       </p>
                     </div>
 
