@@ -1,18 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
-import { Boxes, PackageCheck, AlertTriangle } from 'lucide-react';
 
 export const ReceivedInventory = () => {
   const [inventory, setInventory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchInventory = async () => {
       try {
         const res = await api.get('/warehouse/inventory');
-        setInventory(res.data.inventory);
+        setInventory(res.data.inventory || []);
       } catch (err) {
         console.error('Failed to load warehouse inventory:', err);
+        setError('Could not load warehouse inventory. Please refresh the page.');
       } finally {
         setLoading(false);
       }
@@ -31,6 +32,8 @@ export const ReceivedInventory = () => {
         <div className="overflow-x-auto">
           {loading ? (
             <div className="p-8 text-center text-slate-400 text-xs">Loading physical inventory...</div>
+          ) : error ? (
+            <div className="p-12 text-center text-rose-600 text-xs font-medium">{error}</div>
           ) : inventory.length === 0 ? (
             <div className="p-12 text-center text-slate-400 text-xs font-medium">
               No inventory recorded in warehouse yet.
