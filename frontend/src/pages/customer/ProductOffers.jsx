@@ -134,8 +134,8 @@ export const ProductOffers = () => {
     () => offers.map((offer) => {
       const hasShopCoordinates = Number.isFinite(Number(offer.latitude))
         && Number.isFinite(Number(offer.longitude))
-        && offer.latitude !== null
-        && offer.longitude !== null;
+        && offer.latitude !== null && offer.latitude !== ''
+        && offer.longitude !== null && offer.longitude !== '';
 
       return {
         ...offer,
@@ -205,7 +205,7 @@ export const ProductOffers = () => {
       if (response.data.order.status === 'Accepted') {
         setOffers((current) => current.map((currentOffer) => (
           currentOffer.id === offer.id
-            ? { ...currentOffer, available_stock: response.data.remainingStock }
+            ? { ...currentOffer, available_stock: response.data.remainingStock ?? currentOffer.available_stock }
             : currentOffer
         )));
       }
@@ -524,7 +524,10 @@ export const ProductOffers = () => {
                       <div className="flex gap-2">
                         <button
                           type="button"
-                          onClick={() => setActiveOrderOfferId(null)}
+                          onClick={() => {
+                            setActiveOrderOfferId(null);
+                            setOfferMessages((current) => ({ ...current, [offer.id]: null }));
+                          }}
                           className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
                         >
                           Cancel
