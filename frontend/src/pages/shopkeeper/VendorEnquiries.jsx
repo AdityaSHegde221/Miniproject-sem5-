@@ -15,12 +15,16 @@ export const VendorEnquiries = () => {
   useEffect(() => {
     const fetchEnquiries = async () => {
       try {
-        const [basketResponse, legacyResponse] = await Promise.all([
-          api.get('/shopkeeper/basket-enquiries'),
-          api.get('/shopkeeper/enquiries')
-        ]);
+        const basketResponse = await api.get('/shopkeeper/basket-enquiries');
         setEnquiries(basketResponse.data.enquiries || []);
-        setLegacyEnquiries(legacyResponse.data.enquiries || []);
+
+        // Old enquiries are optional, so a failure here should not hide the new ones
+        try {
+          const legacyResponse = await api.get('/shopkeeper/enquiries');
+          setLegacyEnquiries(legacyResponse.data.enquiries || []);
+        } catch {
+          setLegacyEnquiries([]);
+        }
       } catch (requestError) {
         setError(requestError.response?.data?.message || 'Could not load vendor enquiries.');
       } finally {
@@ -43,7 +47,7 @@ export const VendorEnquiries = () => {
         <h2 className="text-sm font-extrabold text-slate-900">Multi-product restock requests</h2>
         {loading ? (
           <div className="rounded-2xl bg-white p-8 text-center text-xs text-slate-400">Loading requests...</div>
-        ) : enquiries.length === 0 ? (
+        ) : enquiries.length === 0 && !error ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">No restock requests sent yet. Compare vendors and use Proceed to send a request.</div>
         ) : enquiries.map((enquiry) => (
           <article key={enquiry.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -67,7 +71,7 @@ export const VendorEnquiries = () => {
             )}
 
             <div className="divide-y divide-slate-100 px-5">
-              {enquiry.items.map((item) => (
+              {(enquiry.items || []).map((item) => (
                 <div key={item.product_id} className="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto]">
                   <div>
                     <p className="text-xs font-bold text-slate-800">{item.product_name} · {item.quantity} {item.unit}</p>
