@@ -7,8 +7,7 @@ const money = (value) => `₹${Number(value || 0).toLocaleString('en-IN', { mini
 
 const formatDate = (value) => {
   if (!value) return 'Not available yet';
-  const date = new Date(value);
-  return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()).toLocaleDateString('en-IN', {
+  return new Date(value).toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -29,7 +28,7 @@ const formatDateTime = (value) => {
 const getCollectionDeadline = (readyDate) => {
   if (!readyDate) return null;
   const deadline = new Date(readyDate);
-  deadline.setUTCDate(deadline.getUTCDate() + 3);
+  deadline.setDate(deadline.getDate() + 3);
   return deadline;
 };
 
@@ -79,7 +78,7 @@ const RetailOrderTrack = () => {
       const endpoint = action === 'receipt' ? 'receipt' : 'payments';
       const body = action === 'receipt'
         ? { receivedQuantity: Number(receivedQuantity) }
-        : { paymentMethod, referenceNumber };
+        : { paymentMethod, referenceNumber: paymentMethod === 'Cash' ? '' : referenceNumber };
       const response = await api.post(`/customer/retail-orders/${id}/${endpoint}`, body);
       setMessage(response.data.message);
       await loadOrder(true);
