@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import Badge from '../../components/common/Badge';
-import { Check, X, Search, CheckCircle2, XCircle, AlertCircle, Eye, ArrowRight } from 'lucide-react';
+import { Check, X, Search, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 
 export const IncomingRequests = () => {
   const [requests, setRequests] = useState([]);
@@ -14,13 +14,15 @@ export const IncomingRequests = () => {
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [filter, setFilter] = useState('All');
+  const [loadError, setLoadError] = useState('');
 
   const fetchRequests = async () => {
     try {
       const res = await api.get('/shopkeeper/requests');
-      setRequests(res.data.requests);
+      setRequests(res.data.requests || []);
     } catch (err) {
       console.error('Failed to load requests:', err);
+      setLoadError('Could not load customer requests. Please refresh the page.');
     } finally {
       setLoading(false);
     }
@@ -95,6 +97,10 @@ export const IncomingRequests = () => {
         </div>
       </div>
 
+      {loadError && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">{loadError}</div>
+      )}
+
       {successMsg && (
         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center justify-between">
           <div className="flex items-center space-x-2">
@@ -153,7 +159,8 @@ export const IncomingRequests = () => {
                             onClick={() => {
                               setSelectedReq(req);
                               setActionType('approve');
-                              setReason('Quantity and departmental budget verified.');
+                              setReason('');
+                              setError('');
                             }}
                             className="px-2.5 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg font-semibold hover:bg-emerald-100 transition inline-flex items-center"
                           >
@@ -164,6 +171,7 @@ export const IncomingRequests = () => {
                               setSelectedReq(req);
                               setActionType('reject');
                               setReason('');
+                              setError('');
                             }}
                             className="px-2.5 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg font-semibold hover:bg-rose-100 transition inline-flex items-center"
                           >
@@ -206,7 +214,7 @@ export const IncomingRequests = () => {
             </div>
 
             <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-100 text-xs mb-4">
-              <p className="text-slate-600"><strong>Customer:</strong> {selectedReq.customer_name} ({selectedReq.organization})</p>
+              <p className="text-slate-600"><strong>Customer:</strong> {selectedReq.customer_name} ({selectedReq.organization || 'Client Org'})</p>
               <p className="text-slate-600 mt-0.5"><strong>Product:</strong> {selectedReq.quantity} {selectedReq.unit} of {selectedReq.product_name}</p>
             </div>
 
@@ -236,6 +244,7 @@ export const IncomingRequests = () => {
                 onClick={() => {
                   setActionType(null);
                   setSelectedReq(null);
+                  setError('');
                 }}
                 className="px-4 py-2 bg-slate-100 text-slate-700 font-semibold text-xs rounded-xl hover:bg-slate-200 transition"
               >
