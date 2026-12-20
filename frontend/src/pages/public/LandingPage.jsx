@@ -12,6 +12,7 @@ import {
   Users
 } from 'lucide-react';
 
+// Role portal cards shown in the login section
 const portals = [
   {
     name: 'Customer',
@@ -50,6 +51,15 @@ const portals = [
   }
 ];
 
+const highlights = ['Grocery catalog', 'Supplier price comparison', 'No delivery service'];
+
+const sampleItems = [
+  { name: 'Aashirvaad Chakki Atta', category: 'Flours & Atta', tone: 'bg-lime-50 text-lime-700' },
+  { name: 'India Gate Basmati Rice', category: 'Rice & Grains', tone: 'bg-amber-50 text-amber-700' },
+  { name: 'Tata Sampann Toor Dal', category: 'Dals & Pulses', tone: 'bg-orange-50 text-orange-700' }
+];
+
+// Public landing page introducing FreshCart and linking to each role login portal
 export const LandingPage = () => (
   <div className="min-h-screen bg-[#f7f8f2] text-slate-900">
     <header className="border-b border-emerald-100 bg-white">
@@ -74,6 +84,7 @@ export const LandingPage = () => (
     </header>
 
     <main>
+      {/* Hero section with overview and sample grocery preview */}
       <section className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800">
@@ -96,7 +107,7 @@ export const LandingPage = () => (
             </span>
           </div>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-slate-600">
-            {['Grocery catalog', 'Supplier price comparison', 'No delivery service'].map((item) => (
+            {highlights.map((item) => (
               <span key={item} className="inline-flex items-center gap-2">
                 <Check className="h-4 w-4 text-emerald-600" /> {item}
               </span>
@@ -118,13 +129,9 @@ export const LandingPage = () => (
               </span>
             </div>
             <div className="mt-6 space-y-3">
-              {[
-                ['Aashirvaad Chakki Atta', 'Flours & Atta'],
-                ['India Gate Basmati Rice', 'Rice & Grains'],
-                ['Tata Sampann Toor Dal', 'Dals & Pulses']
-              ].map(([name, category], index) => (
+              {sampleItems.map(({ name, category, tone }) => (
                 <div key={name} className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-[#fbfcf8] p-3.5">
-                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${index === 1 ? 'bg-amber-50 text-amber-700' : index === 2 ? 'bg-orange-50 text-orange-700' : 'bg-lime-50 text-lime-700'}`}>
+                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${tone}`}>
                     <ShoppingBasket className="h-5 w-5" />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -143,6 +150,7 @@ export const LandingPage = () => (
         </div>
       </section>
 
+      {/* Role-based login portals */}
       <section id="login" className="border-y border-slate-200 bg-white px-5 py-14 sm:px-8 sm:py-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
